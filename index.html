@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Space Voyage Clicker</title>
+<script src="https://yandex.ru"></script>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #020205;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#game-container {
+  width: 100vw;
+  height: 100vh;
+  max-width: 450px;
+  max-height: 860px;
+  background: radial-gradient(circle at 50% 40%, #080a14 0%, #020205 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4vh 25px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  #game-container {
+    border-radius: 0;
+  }
+}
+@media (min-width: 481px) {
+  #game-container {
+    border-radius: 20px;
+    height: 94vh;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+}
+#game-container::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  background-image: 
+    radial-gradient(1px 1px at 15% 20%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 75% 15%, #fff, transparent),
+    radial-gradient(1px 1px at 45% 65%, #fff, transparent),
+    radial-gradient(2px 2px at 85% 75%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 25% 45%, #fff, transparent);
+  background-size: 300px 300px;
+  animation: warpSpeed 6s linear infinite;
+  opacity: 0.6;
+  z-index: 1;
+}
+#ui-header {
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+#score-display {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+#stats-display {
+  font-size: 0.8rem;
+  color: #70798c;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+#rocket-space {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  z-index: 10;
+}
+#rocket-wrapper {
+  position: relative;
+  width: 130px;
+  height: 220px;
+  animation: spaceFloat 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.rocket-body {
+  width: 62px;
+  height: 145px;
+  background: linear-gradient(135deg, #ffffff 0%, #f4f4f6 60%, #e4e4e9 100%);
+  border-radius: 50% 50% 20% 20%;
+  position: absolute;
+  left: 34px;
+  top: 20px;
+  box-shadow: inset -6px 0 10px rgba(0,0,0,0.08);
+}
+.rocket-nose {
+  width: 62px;
+  height: 40px;
+  background: linear-gradient(to right, #ea4335, #c5221f);
+  border-radius: 50% 50% 0 0;
+  position: absolute;
+  left: 34px;
+  top: 20px;
+}
+.rocket-window {
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(circle at 30% 30%, #00ffff 0%, #0b3c5d 100%);
+  border: 4px solid #ea4335;
+  border-radius: 50%;
+  position: absolute;
+  left: 49px;
+  top: 55px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.wing-left {
+  width: 34px;
+  height: 60px;
+  background: linear-gradient(to left, #0b3c5d, #051b29);
+  border-radius: 100% 0 0 40%;
+  position: absolute;
+  left: 3px;
+  top: 100px;
+}
+.wing-right {
+  width: 34px;
+  height: 60px;
+  background: linear-gradient(to right, #0b3c5d, #051b29);
+  border-radius: 0 100% 40% 0;
+  position: absolute;
+  right: 3px;
+  top: 100px;
+}
+.wing-center {
+  width: 6px;
+  height: 50px;
+  background: #0b3c5d;
+  position: absolute;
+  left: 62px;
+  top: 115px;
+  border-radius: 3px 3px 0 0;
+}
+.rocket-fire {
+  width: 28px;
+  height: 55px;
+  background: linear-gradient(to bottom, #fbbc05, #ea4335, transparent);
+  border-radius: 0 0 50% 50%;
+  position: absolute;
+  left: 51px;
+  top: 162px;
+  animation: engineBurn 0.12s linear infinite alternate;
+}
+#shop-panel {
+  position: absolute;
+  bottom: -600px;
+  left: 0;
+  width: 100%;
+  height: 540px;
+  background: rgba(11, 14, 28, 0.95);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border-top: 2px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 -20px 50px rgba(0,0,0,0.9);
+  border-radius: 28px 28px 0 0;
+  z-index: 100;
+  transition: bottom 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+#shop-panel.open {
+  bottom: 0;
+}
+#shop-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 5px;
+}
+#shop-title {
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+#close-shop-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#shop-items-container {
+  overflow-y: auto;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+#shop-items-container::-webkit-scrollbar {
+  width: 4px;
+}
+#shop-items-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+.shop-item {
+  background: rgba(255,255,255,0.02);
+  padding: 16px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.shop-item.type-click { border-left: 4px solid #00ffcc; }
+.shop-item.type-auto { border-left: 4px solid #38bdf8; }
+.shop-item.type-mult { border-left: 4px solid #a855f7; }
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item-name {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.item-desc {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+.buy-btn {
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.type-click .buy-btn { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
+.type-auto .buy-btn { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
+.type-mult .buy-btn { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); }
+#open-shop-btn {
+  width: 100%;
+  padding: 18px;
+  background: #111424;
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.pop-text {
+  position: absolute;
+  font-size: 2.2rem;
+  color: #ffffff;
+  font-weight: 800;
+  pointer-events: none;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  z-index: 20;
+  animation: floatUp 0.45s ease-out forwards;
+}
+@keyframes spaceFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes engineBurn {
+  0% { transform: scaleY(0.85); opacity: 0.8; }
+  100% { transform: scaleY(1.2); opacity: 1; }
+}
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-80px); opacity: 0; }
+}
+@keyframes warpSpeed {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(300px); }
+}
+</style>
+</head>
+<body>
+<div id="game-container">
+  <div id="ui-header">
+    <div id="score-display">0</div>
+    <div id="stats-display">Клик: +1 | Авто: +0/с</div>
+  </div>
+  <div id="rocket-space">
+    <div id="rocket-wrapper">
+      <div class="wing-left"></div>
+      <div class="wing-right"></div>
+      <div class="rocket-body"></div>
+      <div class="rocket-nose"></div>
+      <div class="rocket-window"></div>
+      <div class="wing-center"></div>
+      <div class="rocket-fire"></div>
+    </div>
+  </div>
+  <button id="open-shop-btn">🌌 МОДИФИКАЦИИ КОРАБЛЯ</button>
+  <div id="shop-panel">
+    <div id="shop-header">
+      <div id="shop-title">🚀 ОРБИТАЛЬНЫЙ ДОК</div>
+      <button id="close-shop-btn">✖</button>
+    </div>
+    <div id="shop-items-container">
+      <div class="shop-item type-click">
+        <div class="item-info"><span class="item-name">🛠️ Мощный Лазер</span><span class="item-desc">Сила клика +1</span></div>
+        <button class="buy-btn" id="btn-laser">10</button>
+      </div>
+      <div class="shop-item type-click">
+        <div class="item-info"><span class="item-name">🛠️ Ускоритель Топлива</span><span class="item-desc">Сила клика +5</span></div>
+        <button class="buy-btn" id="btn-engine">100</button>
+      </div>
+      <div class="shop-item type-auto">
+        <div class="item-info"><span class="item-name">🤖 Авто-Зонд</span><span class="item-desc">Автодоход +1/с</span></div>
+        <button class="buy-btn" id="btn-probe">50</button>
+      </div>
+      <div class="shop-item type-auto">
+        <div class="item-info"><span class="item-name">🤖 Спутник ГЛОНАСС</span><span class="item-desc">Автодоход +8/с</span></div>
+        <button class="buy-btn" id="btn-satellite">400</button>
+      </div>
+      <div class="shop-item type-mult">
+        <div class="item-info"><span class="item-name">⚡ Квантовый Реактор</span><span class="item-desc">Весь доход х2</span></div>
+        <button class="buy-btn" id="btn-reactor">2000</button>
+      </div>
+      <div class="shop-item type-mult">
+        <div class="item-info"><span class="item-name">⚡ Бортовой Компьютер</span><span class="item-desc">Весь доход х3</span></div>
+        <button class="buy-btn" id="btn-ai">15000</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
